@@ -1,3 +1,4 @@
+# Keep the stoop action on a published release.
 version: 2
 updates:
   - package-ecosystem: github-actions
