@@ -4,6 +4,12 @@ on:
   push:
     branches: [master]
   pull_request:
+  schedule:
+    - cron: '17 4 * * *'
+
+permissions:
+  contents: read
+  id-token: write # Attests stoop's cache; no cloud trust naming this repository was found.
 
 jobs:
   test:
@@ -15,6 +21,7 @@ jobs:
     env:
       # The oldest iyi this release supports (README, Requirements).
       IYI_VERSION: 0.22.0
+      STOOP_FULL: ${{ github.event_name == 'schedule' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -25,12 +32,18 @@ jobs:
 
       - run: iyi version
 
+      - uses: jwaldrip/stoop@v0
+        with:
+          scope: db-${{ matrix.os }}
+
       - name: Test
+        shell: stoop sh {0}
         run: iyi test db
 
       # Every test again, compiled from the .iyimod artifacts a first build
       # wrote, so the library keeps building module by module (R-1).
       - name: Test from artifacts
+        shell: stoop sh {0}
         run: |
           for test in db/*_test.iyi; do
             mods="$RUNNER_TEMP/mods/$(basename "$test" .iyi)"
@@ -41,6 +54,7 @@ jobs:
           done
 
       - name: Build the manual programs
+        shell: stoop sh {0}
         run: |
           for program in manual/*.iyi; do
             echo "building $program"
@@ -48,5 +62,6 @@ jobs:
           done
 
       - name: Check formatting
+        shell: stoop sh {0}
         run: iyi fmt --check db.iyi db manual
         if: matrix.os == 'ubuntu-24.04'
