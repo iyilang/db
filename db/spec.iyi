@@ -464,6 +464,7 @@ pub class DriverSpecs
       db.exec(sql_create_table_person).or_panic
       db.query("select * from person") do |rs|
         assert rs.column_count == 2
+        nil
       end.or_panic
     end
 
@@ -473,6 +474,7 @@ pub class DriverSpecs
       db.query("select name, age from person") do |rs|
         assert rs.column_name(0) == "name"
         assert rs.column_name(1) == "age"
+        nil
       end.or_panic
     end
 
@@ -513,6 +515,7 @@ pub class DriverSpecs
         assert rs.next_column_index == 1
         rs.read(Int32).or_panic
         assert rs.next_column_index == 2
+        nil
       end.or_panic
     end
 
@@ -547,6 +550,7 @@ pub class DriverSpecs
         assert rs.next_column_index == 1
         expect_error(rs.read(String), ColumnTypeMismatchError)
         assert rs.next_column_index == 2
+        nil
       end.or_panic
     end
 
