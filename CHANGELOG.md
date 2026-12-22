@@ -1,3 +1,8 @@
+## v0.6.1
+
+* Return `nil` explicitly from `db.query` blocks in `DriverSpecs#include_shared_specs` that end in `assert`, so importing `db/db/spec` in a consumer without a driver type-checks.
+* Start each HTTP test server connection task with its own connection in `db/http_client_pool_test.iyi`.
+
 ## v0.6.0
 
 Requires iyi 0.22.0. The source is v0.5.0's: it builds and its tests pass
